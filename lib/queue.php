@@ -105,10 +105,16 @@ SELECT g.name
 
 function tagmanager_err_text($code)
 {
+  if (preg_match('/^xmp_illisible:(\d+):(.+)$/s', $code, $m))
+  {
+    // Détail donné par libxml (en anglais), pour savoir ce qui est mal formé dans le fichier
+    return tagmanager_t('XMP illisible, fichier laissé intact (ligne %s : %s)', $m[1], $m[2]);
+  }
   $t = array(
     'lecture' => 'fichier illisible',
     'pas_jpeg' => 'format non géré (JPEG seulement)',
     'xmp_illisible' => 'XMP illisible : fichier laissé intact',
+    'xmp_enveloppe' => 'XMP de forme inconnue (enveloppe absente ou incomplète) : fichier laissé intact',
     'xmp_sans_rdf' => 'XMP sans bloc RDF : fichier laissé intact',
     'xmp_trop_gros' => 'XMP trop volumineux : fichier laissé intact',
     'verification_structure' => 'vérification avant écriture échouée : fichier laissé intact',

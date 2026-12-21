@@ -118,6 +118,8 @@ $lang['Ce groupe contient des tags : déplacez-les ou supprimez-les d\'abord.'] 
 $lang['fichier illisible'] = 'unreadable file';
 $lang['format non géré (JPEG seulement)'] = 'unsupported format (JPEG only)';
 $lang['XMP illisible : fichier laissé intact'] = 'unreadable XMP: file left untouched';
+$lang['XMP illisible, fichier laissé intact (ligne %s : %s)'] = 'unreadable XMP, file left untouched (line %s: %s)';
+$lang['XMP de forme inconnue (enveloppe absente ou incomplète) : fichier laissé intact'] = 'unknown form of XMP (wrapper missing or incomplete): file left untouched';
 $lang['XMP sans bloc RDF : fichier laissé intact'] = 'XMP without an RDF block: file left untouched';
 $lang['XMP trop volumineux : fichier laissé intact'] = 'XMP too large: file left untouched';
 $lang['vérification avant écriture échouée : fichier laissé intact'] = 'check before writing failed: file left untouched';

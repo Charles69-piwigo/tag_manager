@@ -11,6 +11,11 @@ Has Settings: webmaster
 //============= VERSIONS ============================================
 /*
 
+version 1.8a - 21/12/2026
+    corrigé : « XMP illisible » sur des photos dont le bloc XMP est valable mais n'a pas l'enveloppe habituelle <x:xmpmeta> : autre préfixe (<xmp:xmpmeta>), ancien nom (<x:xapmeta>), <rdf:RDF> sans enveloppe ; ces photos sont maintenant étiquetées, et leurs tags lus par l'index
+    corrigé : même erreur sur un bloc XMP sans aucune donnée (<x:xmpmeta/> par exemple) : il est remplacé par un XMP neuf ; si la photo a un second bloc XMP, elle est laissée intacte
+    modifié : le message d'erreur donne la cause (forme inconnue, ou ligne et détail de l'erreur XML)
+
 version 1.8 - 24/11/2026 - regroupe 1.7a.1 à 1.7a.10 et 1.8.1 à 1.8.10
     modifié : « deux orthographes » (cadre « Anne-Marie », tag Piwigo « Anne Marie ») : la solution proposée en premier est de renommer le tag dans Piwigo comme le cadre (suffisant, constaté sur photodev2) ; digiKam seulement si d'autres photos ont un cadre à l'autre orthographe
     corrigé : une photo dont un cadre de visage est en anomalie (« cadre sans tag », « deux orthographes ») mais qui ne porte plus aucun tag de visage n'était jamais relue : sa ligne restait dans « À réconcilier » après correction du fichier (cas 166217 « @ macareux ») ; ces photos sont relues à chaque contrôle des visages

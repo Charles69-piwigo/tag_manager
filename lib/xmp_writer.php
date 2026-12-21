@@ -689,11 +689,20 @@ function tagmanager_xmp_modify($packet, array $ops)
   $doc->preserveWhiteSpace = true;
   $prev = libxml_use_internal_errors(true);
   $ok = $doc->loadXML($packet === null ? tagmanager_xmp_skeleton() : $packet, LIBXML_NONET);
+  $why = '';
+  foreach ($ok ? array() : libxml_get_errors() as $err)
+  {
+    if ($err->level === LIBXML_ERR_FATAL)
+    {
+      $why = ':' . $err->line . ':' . preg_replace('/\s+/', ' ', trim($err->message)); // première erreur bloquante, pour le message affiché
+      break;
+    }
+  }
   libxml_clear_errors();
   libxml_use_internal_errors($prev);
   if (!$ok)
   {
-    $res['error'] = 'xmp_illisible'; // on n'écrase jamais un XMP que l'on ne sait pas lire
+    $res['error'] = 'xmp_illisible' . $why; // on n'écrase jamais un XMP que l'on ne sait pas lire
     return $res;
   }
 
@@ -911,12 +920,29 @@ function tagmanager_write_file($path, array $ops, array $opt = array())
     $packet = substr($data, $segs[$xi]['p'] + $l, $segs[$xi]['e'] - $segs[$xi]['p'] - $l);
     $s = strpos($packet, '<x:xmpmeta');
     $e = strrpos($packet, '</x:xmpmeta>');
-    if ($s === false || $e === false)
+    if ($s !== false && $e !== false)
     {
-      $res['error'] = 'xmp_illisible';
-      return $res;
+      $packet = substr($packet, $s, $e - $s + strlen('</x:xmpmeta>'));
     }
-    $packet = substr($packet, $s, $e - $s + strlen('</x:xmpmeta>'));
+    if ($s === false || $e === false || preg_match('/^<x:xmpmeta[^<>]*>\s*<\/x:xmpmeta>$/', $packet))
+    {
+      // Autre enveloppe, ou bloc sans donnée (remplacé alors par un XMP neuf)
+      $u = tagmanager_xmp_unwrap($packet);
+      $others = 0;
+      foreach ($segs as $i => $sg)
+      {
+        if ($i !== $xi && $sg['m'] === 0xE1 && substr($data, $sg['p'], $l) === TAGMANAGER_XMP_ID)
+        {
+          $others++;
+        }
+      }
+      if ($u['state'] === 'bad' || ($u['state'] === 'empty' && $others > 0))
+      {
+        $res['error'] = 'xmp_enveloppe'; // non reconnu, ou les données sont peut-être dans un second bloc XMP
+        return $res;
+      }
+      $packet = $u['packet'];
+    }
   }
   $x = tagmanager_xmp_modify($packet, $ops);
   if ($x['error'])
@@ -1218,13 +1244,7 @@ function tagmanager_read_xmp_packet_from_string($d)
       return tagmanager_xmpmeta_in(substr($d, $j['segs'][$i]['p'] + $l, $j['segs'][$i]['e'] - $j['segs'][$i]['p'] - $l));
     }
   }
-  $s = strpos($d, '<x:xmpmeta');
-  if ($s === false)
-  {
-    return null;
-  }
-  $e = strpos($d, '</x:xmpmeta>', $s);
-  return ($e === false) ? null : substr($d, $s, $e - $s + strlen('</x:xmpmeta>'));
+  return tagmanager_xmpmeta_in($d);
 }
 
 ?>

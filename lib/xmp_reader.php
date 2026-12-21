@@ -12,16 +12,72 @@ define('TAGMANAGER_NS_RDF', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#');
 
 define('TAGMANAGER_READER_XMP_ID', "http://ns.adobe.com/xap/1.0/\0");
 
-/** <x:xmpmeta ... </x:xmpmeta> dans une chaîne, ou null. */
+/**
+ * Contenu d'un segment XMP qui n'a pas l'enveloppe habituelle <x:xmpmeta ... </x:xmpmeta>, ramené à celle-ci.
+ * Formes acceptées : autre préfixe (<xmp:xmpmeta>), ancien nom (<x:xapmeta>, vieux Photoshop), <rdf:RDF> sans
+ * enveloppe, et bloc sans aucune donnée (<x:xmpmeta/>, balises <?xpacket?> seules, remplissage).
+ *
+ * @return array  state : ok (packet = paquet ramené à <x:xmpmeta>), empty (aucune donnée) ou bad (non reconnu)
+ */
+function tagmanager_xmp_unwrap($s)
+{
+  $bad = array('state' => 'bad', 'packet' => null);
+  $empty = array('state' => 'empty', 'packet' => null);
+  $blank = " \t\r\n\0";
+
+  $s = preg_replace('/<\?(?:xpacket|xml)\s.*?\?>/s', '', $s);
+  if ($s === null)
+  {
+    return $bad;
+  }
+  $s = trim($s, $blank);
+  if (substr($s, 0, 3) === "\xEF\xBB\xBF")
+  {
+    $s = trim(substr($s, 3), $blank);
+  }
+  if ($s === '')
+  {
+    return $empty;
+  }
+
+  $attrs = '((?:\s+[\w:.\-]+\s*=\s*(?:"[^"]*"|\'[^\']*\'))*)\s*(\/?)>';
+  if (!preg_match('/^<((?:[A-Za-z_][\w.\-]*:)?(xmpmeta|xapmeta|RDF))' . $attrs . '/', $s, $m))
+  {
+    return $bad;
+  }
+  $closed = ($m[4] === '/');
+  $end = '</' . $m[1] . '>';
+  if ($closed ? strlen($m[0]) !== strlen($s) : substr($s, -strlen($end)) !== $end)
+  {
+    return $bad; // bloc coupé, ou suivi d'autre chose
+  }
+
+  if ($m[2] === 'RDF')
+  {
+    return array('state' => 'ok', 'packet' => '<x:xmpmeta xmlns:x="adobe:ns:meta/">' . $s . '</x:xmpmeta>');
+  }
+
+  $inner = $closed ? '' : substr($s, strlen($m[0]), -strlen($end));
+  if (trim($inner, $blank) === '')
+  {
+    return $empty;
+  }
+  // Attributs de l'enveloppe gardés tels quels : le contenu peut se servir des espaces de noms qu'elle déclare
+  $ns = preg_match('/\sxmlns:x\s*=/', $m[3]) ? '' : ' xmlns:x="adobe:ns:meta/"';
+  return array('state' => 'ok', 'packet' => '<x:xmpmeta' . $ns . $m[3] . '>' . $inner . '</x:xmpmeta>');
+}
+
+/** Paquet <x:xmpmeta ... </x:xmpmeta> d'un segment XMP, ou null (aucune donnée, ou forme non reconnue). */
 function tagmanager_xmpmeta_in($s)
 {
   $a = strpos($s, '<x:xmpmeta');
-  if ($a === false)
+  $b = ($a === false) ? false : strpos($s, '</x:xmpmeta>', $a);
+  if ($b !== false)
   {
-    return null;
+    return substr($s, $a, $b - $a + 12);
   }
-  $b = strpos($s, '</x:xmpmeta>', $a);
-  return $b === false ? null : substr($s, $a, $b - $a + 12);
+  $u = tagmanager_xmp_unwrap($s);
+  return $u['packet'];
 }
 
 /**
