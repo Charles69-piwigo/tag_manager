@@ -11,6 +11,9 @@ Has Settings: webmaster
 //============= VERSIONS ============================================
 /*
 
+version 1.8b - 26/12/2026 - regroupe 1.8a.1
+    corrigé : « Étiqueter › Albums » : les miniatures suivent le même ordre que la page de l'album dans Piwigo (tri propre à l'album, tri manuel compris, sinon tri général de la galerie) au lieu de la date de prise de vue dans tous les cas ; avec « Inclure les sous-niveaux », même ordre que l'affichage à plat de Piwigo
+
 version 1.8a - 21/12/2026
     corrigé : « XMP illisible » sur des photos dont le bloc XMP est valable mais n'a pas l'enveloppe habituelle <x:xmpmeta> : autre préfixe (<xmp:xmpmeta>), ancien nom (<x:xapmeta>), <rdf:RDF> sans enveloppe ; ces photos sont maintenant étiquetées, et leurs tags lus par l'index
     corrigé : même erreur sur un bloc XMP sans aucune donnée (<x:xmpmeta/> par exemple) : il est remplacé par un XMP neuf ; si la photo a un second bloc XMP, elle est laissée intacte

@@ -663,6 +663,37 @@ SELECT t.id, t.name, COUNT(i.id) AS n, COUNT(it.image_id) AS na, p.path, p.statu
 }
 
 /**
+ * Tri des photos d'un album, le même que la page de l'album dans Piwigo (include/section_init.inc.php) : tri propre
+ * à l'album (categories.image_order), sinon tri général. $single = album seul : le tri manuel (`rank`) est possible ;
+ * avec les sous-niveaux ($id = album du haut) ou pour les orphelines, il est écarté.
+ */
+function tagmanager_album_photo_order($id, $single)
+{
+  global $conf;
+
+  $order = '';
+  if ($id > 0)
+  {
+    $row = pwg_db_fetch_row(pwg_query('SELECT image_order FROM ' . CATEGORIES_TABLE . ' WHERE id = ' . intval($id) . ';'));
+    $order = $row ? trim((string)$row[0]) : '';
+  }
+  $general = $single ? $conf['order_by_inside_category'] : $conf['order_by'];
+  foreach (array($order, $general) as $o)
+  {
+    $o = trim(preg_replace('/^\s*ORDER\s+BY\s+/i', '', (string)$o));
+    if (!$single)
+    {
+      $o = trim(preg_replace('/(^|,)\s*`?\brank\b`?(\s+(ASC|DESC))?\s*(?=,|$)/i', '', $o), ', ');
+    }
+    if ($o !== '')
+    {
+      return 'ORDER BY ' . $o;
+    }
+  }
+  return 'ORDER BY i.date_creation';
+}
+
+/**
  * Photos d'un album (avec ou sans sous-albums) ou d'un ensemble de tags, par pages.
  *
  * @param string $mode  album | tag
@@ -713,11 +744,14 @@ function tagmanager_data_photos($mode, array $ids, $offset, $limit)
   $home = array();
   if ($mode === 'album')
   {
+    // un seul album : jointure avec image_category (une ligne par photo), nécessaire au tri manuel (`rank`)
+    $single = (count($ids) === 1 && $ids[0] > 0);
+    $join = $single ? ' INNER JOIN ' . IMAGE_CATEGORY_TABLE . ' tmr ON tmr.image_id = i.id AND tmr.category_id = ' . $ids[0] : '';
     $imgs = query2array('
-SELECT DISTINCT i.*
-  FROM ' . $from . '
+SELECT i.*
+  FROM ' . $from . $join . '
   WHERE ' . $where . '
-  ORDER BY i.date_creation, i.id
+  ' . tagmanager_album_photo_order($ids[0], $single) . ', i.id
   LIMIT ' . $offset . ', ' . $limit . '
 ;');
   }
