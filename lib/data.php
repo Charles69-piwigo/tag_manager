@@ -809,7 +809,8 @@ SELECT i.*
       'id' => $id,
       'file' => $i['file'],
       'alb' => isset($home[$id]) ? $home[$id] : null,
-      'thumb' => DerivativeImage::url($thumb_type, $i),
+      // Adresse en clair : elle peut contenir « &amp; » (action.php, petites photos), et app.js échappe déjà
+      'thumb' => str_replace('&amp;', '&', DerivativeImage::url($thumb_type, $i)),
       'tags' => isset($tags_of[$id]) ? $tags_of[$id] : array(),
     );
   }

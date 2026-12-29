@@ -8,8 +8,23 @@ Author: Charles69
 Has Settings: webmaster
 */
 
+/*
+ * Copyright (C) 2026 Charles69
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la GNU General
+ * Public License publiée par la Free Software Foundation, en version 2 ou, à votre choix, toute
+ * version ultérieure. Il est distribué SANS AUCUNE GARANTIE. Texte complet : fichier LICENSE.
+ */
+
 //============= VERSIONS ============================================
 /*
+
+version 2.0 - 29/12/2026 (regroupe 1.8b.1 et 1.8b.2)
+    compatible Piwigo 16.5 et 17
+    licence du plugin : GPL version 2 ou ultérieure (fichier LICENSE)
+    corrigé : « Étiqueter » : miniature absente (erreur 400) pour certaines photos, celles que Piwigo affiche par action.php (ex. petites photos sans miniature propre) : leur adresse était échappée deux fois (« &amp;amp; »)
+    Piwigo 17 / thème Macadamia : « Tag manager » est un lien du menu « Explorer » (à gauche, sur toutes les pages) au lieu d'une icône brouillée dans la barre d'outils des albums ; bouton inchangé avec les autres thèmes
 
 version 1.8b - 26/12/2026 - regroupe 1.8a.1
     corrigé : « Étiqueter › Albums » : les miniatures suivent le même ordre que la page de l'album dans Piwigo (tri propre à l'album, tri manuel compris, sinon tri général de la galerie) au lieu de la date de prise de vue dans tous les cas ; avec « Inclure les sous-niveaux », même ordre que l'affichage à plat de Piwigo
@@ -320,13 +335,7 @@ function tag_manager_add_index_button()
 {
   global $template, $user;
 
-  if (empty($user['id']) || is_a_guest())
-  {
-    return;
-  }
-  include_once(TAGMANAGER_PATH . 'lib/data.php');
-  include_once(TAGMANAGER_PATH . 'lib/queue.php');
-  if (tagmanager_user_level() < 1)
+  if (tag_manager_is_macadamia() || !tag_manager_user_allowed())
   {
     return;
   }
@@ -342,6 +351,50 @@ function tag_manager_add_index_button()
     $button = '<a href="' . $url . '" title="' . $label . '" class="pwg-state-default pwg-button" rel="nofollow"><span class="pwg-icon pwg-icon-tags"></span><span class="pwg-button-text">' . $label . '</span></a>';
   }
   $template->add_index_button($button, BUTTONS_RANK_NEUTRAL);
+}
+
+function tag_manager_user_allowed()
+{
+  global $user;
+
+  if (empty($user['id']) || is_a_guest())
+  {
+    return false;
+  }
+  include_once(TAGMANAGER_PATH . 'lib/data.php');
+  include_once(TAGMANAGER_PATH . 'lib/queue.php');
+  return tagmanager_user_level() >= 1;
+}
+
+function tag_manager_is_macadamia()
+{
+  global $user;
+  return isset($user['theme']) && $user['theme'] === 'macadamia';
+}
+
+// Macadamia (Piwigo 17) : lien dans son menu « Explorer », à la place du bouton. Le thème n'y affiche pas les
+// blocs de menu des plugins, et n'a pas de zone prévue pour eux : le lien est ajouté à la liste en JavaScript.
+add_event_handler('loc_begin_page_tail', 'tag_manager_add_menu_link');
+function tag_manager_add_menu_link()
+{
+  global $template;
+
+  if ((defined('IN_ADMIN') && IN_ADMIN) || !tag_manager_is_macadamia() || !tag_manager_user_allowed())
+  {
+    return;
+  }
+  $flags = JSON_HEX_TAG | JSON_HEX_AMP;
+  $template->block_footer_script(array(), '
+(function() {
+  var list = document.querySelector(\'.sidebar-dropdown-container[data-mobile-menu="explore"] .album-dropdown-list\');
+  if (!list) return;
+  var li = document.createElement("li");
+  li.innerHTML = \'<div class="tag-item-row"><a rel="nofollow"></a></div>\';
+  var a = li.querySelector("a");
+  a.href = ' . json_encode(get_root_url() . 'plugins/' . TAGMANAGER_ID . '/page.php', $flags) . ';
+  a.textContent = ' . json_encode(l10n('Tag manager'), $flags) . ';
+  list.appendChild(li);
+})();');
 }
 
 //===================== CHARGEMENT DES LANGUES , UK PAR DEFAUT ==================

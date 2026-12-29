@@ -59,8 +59,19 @@ Les webmestres ont tous les droits. Pour les autres, créez un groupe Piwigo (pa
 
 Les niveaux sont cumulatifs (un utilisateur cumule ses droits et ceux de ses groupes). Les utilisateurs autorisés voient un bouton **Tag manager** (icône d'étiquettes) dans la barre d'outils des pages d'album, qui ouvre une page dédiée hors administration. Les droits sont revérifiés **côté serveur** pour chaque action. Un non-webmestre ne voit et ne modifie que les photos que Piwigo lui permet de voir (albums interdits, niveau de confidentialité).
 
-Le bouton est ajouté par le mécanisme standard de Piwigo pour les pages d'index (testé avec le thème `bootstrap_darkroom`).
+Le bouton est ajouté par le mécanisme standard de Piwigo pour les pages d'index (testé avec le thème `bootstrap_darkroom`). Avec le thème Macadamia de Piwigo 17, c'est un lien du menu « Explorer », à gauche.
 
+
+### Version 2.0 (29/12/2026)
+
+- Compatible avec Piwigo 16.5 et 17
+- Thème Macadamia de Piwigo 17 pris en charge (lien dans le menu « Explorer »)
+- Corrigé : miniatures absentes pour certaines photos dans « Étiqueter »
+- Licence GPL version 2 ou ultérieure
+
+### Licence
+
+Copyright (C) 2026 Charles69. GNU General Public License, version 2 ou, à votre choix, toute version ultérieure : voir `LICENSE`.
 
 ---
 
@@ -119,6 +130,15 @@ Webmasters have every right. For other users, create a Piwigo group (for example
 
 Levels are cumulative (a user combines their own rights and those of their groups). Authorized users get a **Tag manager** button (tags icon) in the toolbar of album pages, opening a dedicated page outside the administration. Rights are re-checked **server-side** on every action. A non-webmaster only sees and edits the photos Piwigo lets them see (forbidden albums, privacy level).
 
-The button uses Piwigo's standard mechanism for index pages (tested with the `bootstrap_darkroom` theme).
+The button uses Piwigo's standard mechanism for index pages (tested with the `bootstrap_darkroom` theme). With the Macadamia theme of Piwigo 17, it is a link in the "Explore" menu, on the left.
 
+### Version 2.0 (2026-12-29)
 
+- Compatible with Piwigo 16.5 and 17
+- Macadamia theme of Piwigo 17 supported (link in the "Explore" menu)
+- Fixed: missing thumbnails for some photos in "Tagging"
+- License: GPL version 2 or later
+
+### License
+
+Copyright (C) 2026 Charles69. GNU General Public License, version 2 or, at your option, any later version: see `LICENSE`.
