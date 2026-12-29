@@ -73,6 +73,8 @@ Le bouton est ajouté par le mécanisme standard de Piwigo pour les pages d'inde
 
 Copyright (C) 2026 Charles69. GNU General Public License, version 2 ou, à votre choix, toute version ultérieure : voir `LICENSE`.
 
+Toute contribution est acceptée sous la licence du plugin (GPL version 2 ou ultérieure).
+
 ---
 
 ## English
@@ -142,3 +144,5 @@ The button uses Piwigo's standard mechanism for index pages (tested with the `bo
 ### License
 
 Copyright (C) 2026 Charles69. GNU General Public License, version 2 or, at your option, any later version: see `LICENSE`.
+
+Any contribution is accepted under the plugin's license (GPL version 2 or later).
